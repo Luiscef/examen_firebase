@@ -45,11 +45,13 @@ class _NotesPageState extends State<NotesPage> {
     _controller.clear();
   }
 
-  Future<void> _editNote(String id, String oldText, String oldPhone, String oldEmail) async {
+  Future<void> _editNote(String id, String oldText, String oldPhone, String oldEmail, bool oldFavorite) async {
     
   final textCtrl = TextEditingController(text: oldText);
   final phoneCtrl = TextEditingController(text: oldPhone);
   final emailCtrl = TextEditingController(text: oldEmail);
+  bool favorite = oldFavorite;
+
   final result = await showDialog<Map<String, String>>(
     context: context,
     builder: (context) {
@@ -69,6 +71,20 @@ class _NotesPageState extends State<NotesPage> {
             TextField(
               controller: emailCtrl,
               decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            Row(
+              children: [
+                const Text('Favorito'),
+                Checkbox(
+                  value: favorite,
+                  onChanged: (val) {
+                    setState(() {
+                      favorite = val ?? favorite;
+
+                    });
+                  },
+                ),
+              ],
             ),
           ],
         ),
@@ -157,13 +173,13 @@ class _NotesPageState extends State<NotesPage> {
                     final data = contact.data() as Map<String, dynamic>;
                     return ListTile(
                       title: Text(data['name'] ?? ''),
-                      subtitle: Text('Tel: ${data['phone'] ?? ''}\nEmail: ${data['email'] ?? ''}' ),
+                      subtitle: Text('Tel: ${data['phone'] ?? ''}\nEmail: ${data['email'] ?? ''} ${data['favorite'] == true ? '✅' : ''}'), //el check lo saque de internet inge, https://www.wikihow.com/Check-Mark-Emoji#:~:text=Sending%20the%20%E2%9C%85%20or%20%E2%9C%94%EF%B8%8F,confirm%20that%20something%20is%20true.
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit),
-                            onPressed: () => _editNote(contact.id, data['name'] ?? '' , data['phone'] ?? '', data['email'] ?? ''),
+                            onPressed: () => _editNote(contact.id, data['name'] ?? '' , data['phone'] ?? '', data['email'] ?? '', data['favorite'] ?? ''),
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete),
