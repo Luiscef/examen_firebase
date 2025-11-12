@@ -46,23 +46,51 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Future<void> _editNote(String id, String oldText, String oldPhone, String oldEmail) async {
-    final ctrl = TextEditingController(text: oldText);
-
-   
-
-    final newText = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
+    
+  final textCtrl = TextEditingController(text: oldText);
+  final phoneCtrl = TextEditingController(text: oldPhone);
+  final emailCtrl = TextEditingController(text: oldEmail);
+  final result = await showDialog<Map<String, String>>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
         title: const Text('Editar Contacto'),
-        content: TextField(controller: ctrl),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: textCtrl,
+              decoration: const InputDecoration(labelText: 'Nombre'),
+            ),
+            TextField(
+              controller: phoneCtrl,
+              decoration: const InputDecoration(labelText: 'Teléfono'),
+            ),
+            TextField(
+              controller: emailCtrl,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+          ],
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: const Text('Guardar')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context, {
+                'name': textCtrl.text.trim(),
+                'phone': phoneCtrl.text.trim(),
+                'email': emailCtrl.text.trim(),
+              });
+            },
+            child: const Text('Guardar'),
+          ),
         ],
-      ),
-    );
-    if (newText == null || newText.isEmpty) return;
-    await _service.updateNote(id, newText, '', '', false);
+      );
+    },
+  );
   }
 
   Future<void> _deleteNote(String id) async {
